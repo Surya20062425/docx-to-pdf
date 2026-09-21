@@ -303,8 +303,11 @@ async def convert_docx_to_pdf(
 ):
     """Convert DOCX file to PDF"""
     # Validate file type
-    if not file.filename.lower().endswith(('.docx', '.doc')):
-        raise HTTPException(status_code=400, detail="Only DOCX/DOC files are supported")
+    allowed = ('.docx', '.doc')
+    if not file.filename.lower().endswith(allowed):
+        raise HTTPException(status_code=400, detail=f"Only {', '.join(allowed)} files are supported")
+    if file.size and file.size > 100 * 1024 * 1024:
+        raise HTTPException(status_code=413, detail="File too large (max 100MB)")
     
     # Create job
     job_id = str(uuid.uuid4())
